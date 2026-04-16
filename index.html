@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🦷 Fixed Prosthodontics · Interactive Review</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background: radial-gradient(circle at 30% 10%, #0b1c2f, #030a12);
+            min-height: 100vh;
+            color: #e3f2fd;
+            padding: 20px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #app { max-width: 1300px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; min-height: 95vh; }
+        .main-content { flex: 1; }
+        .glass-card, .sheet-card, .question-card, .mode-toggle, .result-card, .review-item {
+            background: rgba(10, 25, 40, 0.45);
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(0, 255, 255, 0.1) inset;
+            transition: all 0.2s ease;
+        }
+        .glass-card { padding: 24px 22px; }
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-weight: 700;
+            font-size: 2.1rem;
+            background: linear-gradient(135deg, #a0e9ff, #4dd0e1, #00bcd4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .mode-toggle {
+            display: flex;
+            padding: 6px;
+            gap: 6px;
+            border-radius: 60px;
+            background: rgba(0,20,30,0.5);
+            border: 1px solid rgba(0,230,250,0.3);
+        }
+        .mode-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #b0e0ff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+        .mode-btn.active {
+            background: rgba(0,200,255,0.18);
+            border: 1px solid #00e5ff;
+            color: #d4f4ff;
+            box-shadow: 0 0 15px #00bcd4;
+        }
+        .sheets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .sheet-card {
+            padding: 22px 18px;
+            cursor: pointer;
+            border-left: 4px solid #0cf;
+        }
+        .sheet-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 30px -8px #00000080, 0 0 20px #00bcd466;
+            border: 1px solid #0cf;
+        }
+        .sheet-title { font-size: 1.4rem; font-weight: 700; color: #e0f2fe; }
+        .back-btn {
+            background: transparent;
+            border: 1px solid #2aa0c0;
+            color: #b4e6ff;
+            padding: 10px 18px;
+            border-radius: 40px;
+            margin-bottom: 24px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .progress-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .progress-bar-bg { height: 10px; background: #0a1e2b; border-radius: 20px; border: 1px solid #1e5f7a; overflow: hidden; flex: 1; margin-right: 16px; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00e5ff, #1e88e5); border-radius: 20px; box-shadow: 0 0 10px #0cf; }
+        .shuffle-btn, .share-btn, .copy-all-btn {
+            background: rgba(0,188,212,0.15);
+            border: 1.5px solid #0cf;
+            color: #b0f0ff;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .shuffle-btn:hover, .share-btn:hover, .copy-all-btn:hover {
+            background: #0cf3;
+            box-shadow: 0 0 15px cyan;
+        }
+        .quiz-question-card { padding: 28px; margin-bottom: 28px; }
+        .question-text { font-size: 1.5rem; font-weight: 600; margin-bottom: 28px; }
+        .options-list { display: flex; flex-direction: column; gap: 14px; }
+        .option-item {
+            background: rgba(0,30,45,0.5); border: 1.5px solid #1e6a7a; border-radius: 60px;
+            padding: 16px 22px; font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; gap: 14px;
+        }
+        .option-item.selected-option { border: 2px solid #0cf; background: #11576b; }
+        .option-item.correct-answer { background: #0b4b3c; border-color: #00e676; }
+        .option-item.wrong-answer { background: #6b1e2b; border-color: #ff5252; }
+        .primary-btn {
+            background: rgba(0,188,212,0.2); border: 2px solid #0cf; color: #e1f7ff;
+            padding: 16px 38px; border-radius: 60px; font-weight: 700; font-size: 1.2rem;
+            backdrop-filter: blur(8px); cursor: pointer; box-shadow: 0 0 15px #00bcd4;
+        }
+        .primary-btn:disabled { opacity: 0.3; box-shadow: none; }
+        .result-card { padding: 40px; text-align: center; }
+        .score { font-size: 5rem; font-weight: 800; background: linear-gradient(145deg, #b0f0ff, #4dd0e1); -webkit-background-clip: text; color: transparent; }
+        .hidden { display: none !important; }
+        .feedback-message { margin: 20px 0 10px; font-size: 1.2rem; }
+        .stats-badge {
+            background: #0a3340;
+            border-radius: 40px;
+            padding: 8px 18px;
+            border: 1px solid #0cf;
+            display: inline-block;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #7ab7c9;
+            border-top: 1px solid #1e4a5e;
+            padding-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .footer a {
+            color: #8ed3e8;
+            text-decoration: none;
+        }
+        .action-buttons-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 600px) { h1 { font-size: 1.6rem; } }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="main-content">
+        <div class="app-header">
+            <h1><i class="fas fa-tooth" style="color:#0cf;"></i> Fixed Prosthodontics</h1>
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn active" data-mode="quiz"><i class="fas fa-pen-to-square"></i> Quiz</button>
+                <button class="mode-btn" data-mode="study"><i class="fas fa-book-open"></i> Study</button>
+            </div>
+        </div>
+        <div id="sheetsView">
+            <div class="glass-card">
+                <h2 style="margin-bottom:24px"><i class="fas fa-layer-group" style="color:#0cf;"></i> Sheets</h2>
+                <div id="sheetsContainer" class="sheets-grid"></div>
+            </div>
+        </div>
+        <div id="quizStudyView" class="view-container hidden">
+            <button class="back-btn" id="backToSheetsBtn"><i class="fas fa-arrow-left"></i> Back to Sheets</button>
+            <div id="dynamicContent"></div>
+        </div>
+    </div>
+    <div class="footer">
+        <span><i class="fas fa-user-graduate"></i> Prepared by Taha Cabello</span>
+        <span><i class="fab fa-telegram"></i> Telegram: <a href="https://t.me/zik0d" target="_blank">@zik0d</a></span>
+    </div>
+</div>
+<script>
+    (function(){
+        // ---------- FIXED PROSTHODONTICS DATABASE (6 sheets) ----------
+        const sheets = [
+            { id: 'ceramic', name: 'All Ceramic Crown & Full Coverage', questions: [] },
+            { id: 'impression', name: 'Impression', questions: [] },
+            { id: 'working', name: 'Working Cast and Die', questions: [] },
+            { id: 'spruing', name: 'Spruing and Casting Alloys', questions: [] },
+            { id: 'wax', name: 'Wax Pattern', questions: [] },
+            { id: 'instruments', name: 'Instruments (cutting in dentistry)', questions: [] }  // NEW SHEET
+        ];
+
+        function addQ(sheetId, qArray) {
+            const sheet = sheets.find(s => s.id === sheetId);
+            if(sheet) sheet.questions.push(...qArray);
+        }
+
+        // ----- All Ceramic Crown (12 questions) -----
+        addQ('ceramic', [
+            { text: 'For an anterior all ceramic restoration, how much reduction ideally should be performed on the facial surface and how many geometric planes should be present?', options: ['1 mm and 2 planes', '1 mm and 3 planes', '1 mm and 1 plane', '2.5 mm and 2 planes'], correct: 0 },
+            { text: 'Which of the following is the primary advantage of using all-ceramic materials for full-coverage restorations?', options: ['Increased strength', 'Superior aesthetic properties', 'Easier to bond', 'Lower cost'], correct: 1 },
+            { text: 'When preparing a tooth for a porcelain-fused-to-metal restoration, you need ____ mm of uniform reduction on the labial surface.', options: ['1.7 mm', '2 mm', '1.2 mm', '0.5 mm'], correct: 2 },
+            { text: 'Which of the following best describes a full veneer crown?', options: ['It veneers one surface of a tooth', 'It covers whole of the clinical crown of a tooth', 'It covers more than 7/8th of the tooth', 'It is basically a porcelain veneer'], correct: 1 },
+            { text: 'Which of the following finishing lines will be most suitable for an all-ceramic crown?', options: ['Knife edge finish line', 'Chamfer finish line', 'Shoulder finish line', 'Buccal shoulder and lingual chamfer'], correct: 2 },
+            { text: 'Where is it a contra-indication to use a PFM crown?', options: ['Teeth with large pulp', 'Teeth with short crown', 'Posterior teeth', 'A and B'], correct: 3 },
+            { text: 'The best method to protect adjacent teeth during tooth preparation is to use:', options: ['A matrix band on adjacent teeth', 'A plastic cellulose strip on adjacent teeth', 'A rubber dam', 'A combination of rubber dam and a matrix band on adjacent teeth'], correct: 0 },
+            { text: 'The occlusal clearance required for an all-ceramic crown is:', options: ['1 mm', '1.5 to 2 mm', '2.5 mm', '0.5 mm'], correct: 1 },
+            { text: 'The shoulder margin for metal-ceramic crowns should ideally form an angle of:', options: ['30 degrees', '45 degrees', '90 degrees', '120 degrees'], correct: 2 },
+            { text: 'Which of the following is a contraindication for using all-ceramic crowns?', options: ['Anterior teeth restoration', 'Extensive bruxism', 'Esthetic requirements', 'Severe tooth decay'], correct: 1 },
+            { text: 'When selecting a high-noble alloy over a base-metal alloy for a full metal crown, the primary advantage related to biocompatibility is:', options: ['Higher modulus of elasticity', 'Superior wear resistance against enamel', 'Lower potential for corrosion and allergic sensitization', 'Reduced cost and greater hardness'], correct: 2 },
+            { text: 'Lingual surface reduction for all ceramic crown is:', options: ['1 mm', '1.5 mm', '2 mm', '0.8 mm'], correct: 0 }
+        ]);
+
+        // ----- Impression (16 questions) -----
+        addQ('impression', [
+            { text: 'Putty material is used first to make the first impression; after that, the second impression is made with a thin layer or wash of light-body impression material.', options: ['Double mix technique (two-step)', 'Double mix technique (one step)', 'Single mix technique', 'Optical technique'], correct: 0 },
+            { text: 'The addition silicone impression material is accurate with excellent dimensional stability (no by-product). Condensation silicon rubber base impression material is hydrophobic in nature, so complete dryness should be done during impression.', options: ['The first sentence is true but the second sentence is false', 'Both sentences are true', 'Both sentences are false', 'The first sentence is false but the second sentence is true'], correct: 1 },
+            { text: 'Which type of impression material can be used as the final (secondary) impression for the crown and bridge?', options: ['Impression Plaster', 'Polyether rubber base impression material', 'Irreversible hydrocolloids (Alginate)', 'Zinc oxide eugenol impression'], correct: 1 },
+            { text: 'Which material is suitable for copper band impressions in fixed prosthodontics?', options: ['Alginate', 'Impression compound', 'Polyether', 'Agar-Agar'], correct: 1 },
+            { text: 'Impression technique in which impression materials of two different viscosities (putty or heavy and low) are mixed at the same time', options: ['Double mix technique (two-step)', 'Double mix technique (one step)', 'Single mix technique', 'Optical technique'], correct: 1 },
+            { text: 'The polyether impression material is accurate with excellent dimensional stability (no by-product). Condensation silicon rubber base impression material is hydrophobic in nature, so complete dryness should be done during impression.', options: ['The first sentence is true but the second sentence is false', 'Both sentences are true', 'Both sentences are false', 'The first sentence is false but the second sentence is true'], correct: 1 },
+            { text: 'Which impression material is hydrophilic and has good wettability?', options: ['Condensation silicone', 'Polyether', 'Polysulfide', 'Impression compound'], correct: 1 },
+            { text: 'Which material is NOT suitable for final impressions in fixed prosthodontics?', options: ['Addition silicone', 'Alginate', 'Polyether', 'Polysulfide'], correct: 1 },
+            { text: 'What is the primary use of a triple tray?', options: ['To record only the prepared tooth', 'To record prepared teeth, opposing teeth, and bite registration', 'To replace custom trays', 'To disinfect impressions'], correct: 1 },
+            { text: 'The addition silicon impression material is accurate with excellent dimensional stability (no by-product). Polyether rubber base impression material is hydrophobic in nature, so complete dryness should be done during impression.', options: ['The first sentence is true, but the second sentence is false', 'Both sentences are true', 'Both sentences are false', 'The first sentence is false but the second sentence is true'], correct: 0 },
+            { text: 'Which material is suitable for copper band impressions in fixed prosthodontics?', options: ['Alginate', 'Impression compound', 'Polyether', 'Agar-Agar'], correct: 1 },
+            { text: 'Putty material used first to make first impression; after that, the second impression made with a thin layer or wash of light-body impression material.', options: ['Double mix technique (two-step)', 'Double mix technique (one step)', 'Single mix technique', 'Optical technique'], correct: 0 },
+            { text: 'The condensation silicone impression material is accurate with excellent dimensional stability (no by-product). Polyether rubber base impression material is hydrophobic in nature, so complete dryness should be done during impression.', options: ['The first sentence is true, but the second sentence is false', 'Both sentences are true', 'Both sentences are false', 'The first sentence is false, but the second sentence is true'], correct: 2 },
+            { text: 'Spaced putty wash impression technique, Space within the putty for light body could be created by', options: ['Using a polyethylene sheet spacer', 'By scraping using a “putty cutter” or a surgical blade', 'By record with putty before teeth preparation', 'All the above', 'None of the above'], correct: 3 },
+            { text: 'Which impression material is hydrophilic and has good wettability?', options: ['Condensation silicone', 'Polyether', 'Polysulfide', 'Impression compound'], correct: 1 },
+            { text: 'Technique, which is a regular (medium body) type of elastomeric impression material (RUBBER IMPRESSION) used with a custom tray', options: ['Double mix technique (two-step)', 'Double mix technique (one step)', 'Single mix technique', 'Optical technique'], correct: 2 }
+        ]);
+
+        // ----- Working cast and die (16 questions) -----
+        addQ('working', [
+            { text: 'Which type of gypsum product is used to produce working casts and dies?', options: ['Type I', 'Type II', 'Type III', 'All of the above'], correct: 2 },
+            { text: 'All of the following are advantages of a working cast with a separated-die system, EXCEPT:', options: ['Maintains correct occlusal relationships', 'Gingival tissues remain intact', 'Produces a homogeneous contour', 'Can be used with all impression materials'], correct: 3 },
+            { text: 'Refractory dies are mainly used with which type of restoration?', options: ['Metal restorations', 'Acrylic restorations', 'Porcelain restorations', 'Composite restorations'], correct: 2 },
+            { text: 'Setting expansion of gypsum products can be controlled by all of the following EXCEPT:', options: ['Mechanical mixing', 'Increasing the powder/liquid ratio', 'Adding potassium sulfate or sodium chloride', 'Increasing the mixing time'], correct: 3 },
+            { text: '………………… is defined as the replica of all teeth, ridge areas, and other parts of the dental arch:', options: ['Die', 'Working cast', 'Sectional cast', 'Study model'], correct: 1 },
+            { text: 'All of the following materials can be used for die construction, EXCEPT:', options: ['Type IV dental stone', 'Epoxy resin', 'Electroplated silver', 'Phosphate rubber'], correct: 3 },
+            { text: 'Which of the following is NOT a requirement for a good die material?', options: ['High strength', 'Excellent marginal definition', 'Dimensional stability', 'Low surface hardness'], correct: 3 },
+            { text: 'Which of the following is NOT a requirement for a good working cast?', options: ['Must be bubble-free along the finish lines', 'All portions must be distortion-free', 'Low resistance to abrasion', 'Must be trimmed to ensure access for carving'], correct: 2 },
+            { text: 'Which material is commonly used for refractory dies?', options: ['Plaster', 'Epoxy resin', 'Ceramic materials (e.g., Diamond, Ceramco)', 'Silico-phosphate cement'], correct: 2 },
+            { text: 'Disadvantages of amalgam dies do NOT include:', options: ['Long setting time', 'High setting expansion', 'Mercury may affect gold castings', 'Compatibility with rubber-base impressions'], correct: 3 },
+            { text: 'In electroplating die technique, which metal(s) can be used for plating?', options: ['Aluminum', 'Copper or silver', 'Iron', 'Zinc'], correct: 1 },
+            { text: 'In electroplating, the cathode is:', options: ['The metal to be deposited', 'The impression', 'The electrolyte solution', 'The anode holder'], correct: 1 },
+            { text: 'Silico-phosphate cement dies are prone to:', options: ['Excellent marginal definition', 'Shrinkage and cracking', 'Bubble-free surface', 'High strength'], correct: 1 },
+            { text: 'Which is NOT a type of removable die system?', options: ['Single die system', 'Dowel pin system', 'Di-Lok tray system', 'Pindex system'], correct: 0 },
+            { text: 'Improved stone corresponds to which ADA specification type?', options: ['Type I', 'Type III', 'Type IV', 'Type V'], correct: 3 },
+            { text: 'In the dowel pin system, how should the dowel pins be oriented?', options: ['Perpendicular to the long axis of the tooth', 'Parallel to the long axis of the tooth', 'Touching the margin', 'Randomly placed'], correct: 1 }
+        ]);
+
+        // ----- Spruing and casting alloys (16 questions) -----
+        addQ('spruing', [
+            { text: 'During indirect spruing, the main advantage of using a runner bar is:', options: ['Reduced turbulence', 'Easier wax elimination', 'Control of solidification shrinkage', 'Decreased metal temperature'], correct: 2 },
+            { text: 'During melting, using the oxidizing zone instead of the reducing zone will MOST likely result in:', options: ['Increased fluidity', 'Oxide contamination of molten alloy', 'Reduced melting temperature', 'Increased ductility'], correct: 1 },
+            { text: 'A Type I casting alloy is mistakenly used for a long-span bridge. The MOST likely clinical consequence is:', options: ['Increased corrosion', 'Marginal pitting', 'Permanent deformation under occlusal load', 'Excessive porcelain bond strength'], correct: 2 },
+            { text: 'Decreasing the water/powder ratio in gypsum investment will:', options: ['Decrease setting expansion', 'Increase setting expansion', 'Decrease thermal expansion', 'Prevent hygroscopic expansion'], correct: 1 },
+            { text: 'Crown shows suck-back porosity near the sprue–restoration junction. The MOST likely cause is:', options: ['Sprue attached at 90° angle', 'Sprue attached to thin marginal area', 'Inadequate reservoir function at sprue attachment', 'Excessive thermal expansion of investment'], correct: 2 },
+            { text: 'A gypsum bonded investment is heated above 650°C. What is the primary risk?', options: ['Increased hygroscopic expansion', 'Gypsum binder decomposition', 'Improved strength', 'Reduced porosity'], correct: 1 },
+            { text: 'Which of the following is NOT a biological requirement of casting alloys?', options: ['Non-toxic', 'Non-allergenic', 'High yield strength', 'Non-irritating during fabrication'], correct: 2 },
+            { text: 'According to ADA classification (by hardness), a long-span bridge requires:', options: ['Type I', 'Type II', 'Type III', 'Type IV'], correct: 3 },
+            { text: 'Which situation MOST increases expansion in gypsum bonded investment?', options: ['Increased W/P ratio', 'Short spatulation', 'Two ring liners', 'Dry storage'], correct: 2 },
+            { text: 'Phosphate bonded investments have shorter working time mainly because:', options: ['Low silica content', 'Exothermic setting reaction', 'Reduced water content', 'Low binder strength'], correct: 1 },
+            { text: 'Which factor MOST directly affects the ability of an alloy to be burnished at the margins?', options: ['High hardness', 'High melting range', 'Ductility', 'Oxide thickness'], correct: 2 },
+            { text: 'Compared to high noble alloys, base metal alloys generally:', options: ['Have lower melting range', 'Are easier to finish', 'Require higher casting temperatures', 'Have higher gold content'], correct: 2 },
+            { text: 'A Type I casting alloy is mistakenly used for a long-span bridge. The MOST likely clinical consequence is:', options: ['Increased corrosion', 'Marginal pitting', 'Permanent deformation under occlusal load', 'Excessive porcelain bond strength'], correct: 2 },
+            { text: 'Decreasing the water/powder ratio in gypsum investment will:', options: ['Decrease setting expansion', 'Increase setting expansion', 'Decrease thermal expansion', 'Prevent hygroscopic expansion'], correct: 1 },
+            { text: 'During indirect spruing, the main advantage of using a runner bar is:', options: ['Reduced turbulence', 'Easier wax elimination', 'Control of solidification shrinkage', 'Decreased metal temperature'], correct: 2 },
+            { text: 'During melting, using the oxidizing zone instead of the reducing zone will MOST likely result in:', options: ['Increased fluidity', 'Oxide contamination of molten alloy', 'Reduced melting temperature', 'Increased ductility'], correct: 1 }
+        ]);
+
+        // ----- Wax Pattern (4 questions) -----
+        addQ('wax', [
+            { text: 'What is the primary purpose of die trimming and ditching?', options: ['To remove the entire tooth structure', 'To create space for the cement', 'To create a guide for wax pattern construction', 'To prevent wax from sticking'], correct: 2 },
+            { text: 'What is the main purpose of a wax pattern in restorative dentistry?', options: ['To act as a temporary restoration', 'To serve as a precursor to the final metal restoration', 'To replace the tooth structure permanently', 'To test the patient’s bite'], correct: 1 },
+            { text: 'In maxillary teeth, where is the proximal contact located as you move anteriorly?', options: ['More gingival and lingual', 'More occlusal and buccal', 'Centrally located', 'More distal and buccal'], correct: 1 },
+            { text: 'Which curve describes the progressive shortening of functional and non-functional cusps of maxillary posterior teeth from anterior to posterior?', options: ['Curve of Wilson', 'Curve of Monson', 'Curve of Spee', 'Curve of Occlusion'], correct: 2 }
+        ]);
+
+        // ----- NEW SHEET: Instruments (cutting in dentistry) (8 questions) -----
+        addQ('instruments', [
+            { text: 'Which rotary speed range is most commonly used for tooth preparation and removing old restorations?', options: ['Low speed (below 12,000 rpm)', 'Medium speed (12,000 to 200,000 rpm)', 'High speed (above 200,000 rpm)', 'Ultra-low speed (below 5,000 rpm)'], correct: 2 },
+            { text: 'What is the primary function of a dental micromotor?', options: ['To sterilize dental instruments.', 'To control the torque and speed of a low-speed handpiece', 'To monitor patient vitals during procedures', 'To mix dental materials automatically'], correct: 1 },
+            { text: 'Which particle size is indicated by yellow-colored diamond abrasive tools?', options: ['Coarse (125 to 150 µm)', 'Medium (88 to 125 µm)', 'Fine (60 to 74 µm)', 'Very Fine (38 to 44 µm)'], correct: 3 },
+            { text: 'What is the proper dentist\'s position (right-handed) when working on the palatal surface of the upper anterior segment?', options: ['4 o\'clock', '8 o\'clock', '10–11 o\'clock', '1 o\'clock'], correct: 2 },
+            { text: 'Which particle size is indicated by red-colored diamond abrasive tools?', options: ['Coarse (125 to 150 µm)', 'Medium (88 to 125 µm)', 'Fine (60 to 74 µm)', 'Very Fine (38 to 44 µm)'], correct: 2 },
+            { text: 'It is a device for holding rotating instruments, transmitting power to them, and positioning them intraorally.', options: ['Chisel', 'Hatchet', 'Handpiece', 'Dental Burs (Bladed)'], correct: 2 },
+            { text: 'What does the "F" setting on a micromotor indicate?', options: ['Full speed', 'Forward rotation (clockwise)', 'Fine cutting mode', 'Friction reduction'], correct: 1 },
+            { text: 'What is the proper dentist\'s position (right-handed) when working on the lingual surface of the lower anterior segment?', options: ['4 o\'clock', '8 o\'clock', '1 o\'clock', '10–11 o\'clock'], correct: 1 }
+        ]);
+
+        // ---------- App State ----------
+        let currentMode = 'quiz';
+        let currentSheetId = null;
+        let currentQuestions = [];
+        let quizState = {
+            currentIndex: 0,
+            userAnswers: [],
+            answerConfirmed: false,
+            selectedOption: null,
+            quizFinished: false,
+            score: 0
+        };
+
+        const sheetsView = document.getElementById('sheetsView');
+        const quizStudyView = document.getElementById('quizStudyView');
+        const dynamicContent = document.getElementById('dynamicContent');
+        const sheetsContainer = document.getElementById('sheetsContainer');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const backBtn = document.getElementById('backToSheetsBtn');
+
+        function renderSheets() {
+            sheetsContainer.innerHTML = '';
+            sheets.forEach(sheet => {
+                const card = document.createElement('div');
+                card.className = 'sheet-card';
+                card.dataset.sheetId = sheet.id;
+                card.innerHTML = `<div class="sheet-title"><i class="fas fa-folder-open"></i> ${sheet.name}</div>
+                                  <div><i class="fas fa-circle-question"></i> ${sheet.questions.length} Questions</div>`;
+                card.addEventListener('click', () => selectSheet(sheet.id));
+                sheetsContainer.appendChild(card);
+            });
+        }
+
+        function selectSheet(sheetId) {
+            const sheet = sheets.find(s => s.id === sheetId);
+            if(!sheet) return;
+            currentSheetId = sheetId;
+            currentQuestions = [...sheet.questions];
+            resetQuizState();
+            sheetsView.classList.add('hidden');
+            quizStudyView.classList.remove('hidden');
+            if(currentMode === 'quiz') renderQuizView();
+            else renderStudyView();
+        }
+
+        function resetQuizState() {
+            quizState = {
+                currentIndex: 0,
+                userAnswers: new Array(currentQuestions.length).fill(null).map(() => ({ selected: null, isCorrect: false })),
+                answerConfirmed: false,
+                selectedOption: null,
+                quizFinished: false,
+                score: 0
+            };
+        }
+
+        function backToSheets() {
+            sheetsView.classList.remove('hidden');
+            quizStudyView.classList.add('hidden');
+            currentSheetId = null;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            modeBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+            if(currentSheetId) {
+                resetQuizState();
+                if(mode === 'quiz') renderQuizView();
+                else renderStudyView();
+            }
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function shuffleQuestions() {
+            if(currentMode !== 'quiz' || quizState.quizFinished) return;
+            const currentAnswers = quizState.userAnswers;
+            const paired = currentQuestions.map((q, idx) => ({ question: q, answer: currentAnswers[idx] }));
+            shuffleArray(paired);
+            currentQuestions = paired.map(p => p.question);
+            quizState.userAnswers = paired.map(p => p.answer);
+            quizState.currentIndex = 0;
+            quizState.answerConfirmed = false;
+            quizState.selectedOption = null;
+            renderQuizView();
+        }
+
+        function shareCurrentQuestion() {
+            if (!currentQuestions.length) return;
+            const q = currentQuestions[quizState.currentIndex];
+            const sheetName = sheets.find(s => s.id === currentSheetId)?.name || '';
+            const correctLetter = String.fromCharCode(65 + q.correct);
+            let text = `🦷 *Fixed Prosthodontics - ${sheetName}*\n\n`;
+            text += `❓ *Question:* ${q.text}\n\n`;
+            q.options.forEach((opt, i) => {
+                text += `${String.fromCharCode(65+i)}) ${opt}\n`;
+            });
+            text += `\n✅ *Correct Answer:* ${correctLetter}. ${q.options[q.correct]}\n\n`;
+            text += `📩 Shared by @zik0d - Prepared by Taha Cabello`;
+            
+            navigator.clipboard?.writeText(text.replace(/\*/g, '')).then(() => {
+                alert('✅ Question copied. You can paste it in Telegram.');
+            }).catch(() => {
+                alert('📋 Text ready:\n\n' + text);
+            });
+            window.open(`https://t.me/zik0d`, '_blank');
+        }
+
+        function copyAllStudyQuestions() {
+            if (!currentQuestions.length) return;
+            const sheetName = sheets.find(s => s.id === currentSheetId)?.name || '';
+            let text = `🦷 *Fixed Prosthodontics - ${sheetName}* - All Questions\n`;
+            text += `Prepared by Taha Cabello (@zik0d)\n\n`;
+            currentQuestions.forEach((q, idx) => {
+                const correctLetter = String.fromCharCode(65 + q.correct);
+                text += `🔹 ${idx+1}. ${q.text}\n`;
+                q.options.forEach((opt, i) => {
+                    text += `   ${String.fromCharCode(65+i)}) ${opt}\n`;
+                });
+                text += `   ✅ Answer: ${correctLetter}. ${q.options[q.correct]}\n\n`;
+            });
+            navigator.clipboard?.writeText(text.replace(/\*/g, '')).then(() => {
+                alert('✅ All questions copied.');
+            }).catch(() => {
+                alert('Copy failed. Text logged to console.');
+                console.log(text);
+            });
+        }
+
+        function renderQuizView() {
+            if(!currentQuestions.length) { dynamicContent.innerHTML = '<p>No questions found.</p>'; return; }
+            if(quizState.quizFinished) { renderQuizResult(); return; }
+            const q = currentQuestions[quizState.currentIndex];
+            const progress = ((quizState.currentIndex) / currentQuestions.length) * 100;
+            const ans = quizState.userAnswers[quizState.currentIndex];
+            const confirmed = ans.selected !== null;
+            const correctCount = quizState.userAnswers.filter(a => a.isCorrect).length;
+            
+            let optsHtml = '';
+            q.options.forEach((opt, idx) => {
+                let cls = '';
+                if(confirmed) {
+                    if(idx === q.correct) cls = 'correct-answer';
+                    else if(idx === ans.selected) cls = 'wrong-answer';
+                } else if(quizState.selectedOption === idx) cls = 'selected-option';
+                optsHtml += `<div class="option-item ${cls}" data-opt-index="${idx}"><span class="option-prefix">${String.fromCharCode(65+idx)}</span> ${opt}</div>`;
+            });
+
+            let actionButtonHtml = '';
+            let feedbackHtml = '';
+            if(!confirmed) {
+                actionButtonHtml = `<button class="primary-btn" id="verifyAnswerBtn" ${quizState.selectedOption === null ? 'disabled' : ''}><i class="fas fa-check-circle"></i> Check Answer</button>`;
+            } else {
+                const isCorrect = ans.isCorrect;
+                const correctLetter = String.fromCharCode(65 + q.correct);
+                feedbackHtml = `<div class="feedback-message" style="color: ${isCorrect ? '#00e676' : '#ff5252'};">
+                    <i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i> 
+                    ${isCorrect ? 'Correct!' : `Incorrect. The correct answer is ${correctLetter}. ${q.options[q.correct]}`}
+                </div>`;
+                actionButtonHtml = `<button class="primary-btn" id="nextQuestionBtn"><i class="fas fa-arrow-right"></i> Next Question</button>`;
+            }
+
+            dynamicContent.innerHTML = `
+                <div class="progress-section">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span>Question ${quizState.currentIndex+1}/${currentQuestions.length}</span>
+                        <span class="stats-badge"><i class="fas fa-check"></i> ${correctCount} / ${currentQuestions.length}</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="shuffle-btn" id="shuffleQuestionsBtn"><i class="fas fa-shuffle"></i> Shuffle</button>
+                        <button class="share-btn" id="shareQuestionBtn"><i class="fab fa-telegram"></i> Share</button>
+                    </div>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-fill" style="width:${progress}%"></div></div>
+                <div class="quiz-question-card glass-card" style="margin-top:20px;">
+                    <div class="question-text">${q.text}</div>
+                    <div class="options-list" id="optionsContainer">${optsHtml}</div>
+                    ${feedbackHtml}
+                    <div class="next-btn-wrapper">${actionButtonHtml}</div>
+                </div>`;
+
+            const optsDivs = document.querySelectorAll('.option-item');
+            const shuffleBtn = document.getElementById('shuffleQuestionsBtn');
+            const shareBtn = document.getElementById('shareQuestionBtn');
+            if(shuffleBtn) shuffleBtn.addEventListener('click', shuffleQuestions);
+            if(shareBtn) shareBtn.addEventListener('click', shareCurrentQuestion);
+            
+            if(!confirmed) {
+                optsDivs.forEach(opt => {
+                    opt.addEventListener('click', () => {
+                        if(quizState.answerConfirmed) return;
+                        const idx = parseInt(opt.dataset.optIndex);
+                        quizState.selectedOption = idx;
+                        optsDivs.forEach(el => el.classList.remove('selected-option'));
+                        opt.classList.add('selected-option');
+                        document.getElementById('verifyAnswerBtn').disabled = false;
+                    });
+                });
+
+                document.getElementById('verifyAnswerBtn').addEventListener('click', () => {
+                    if(quizState.selectedOption === null) return;
+                    const isCorrect = (quizState.selectedOption === q.correct);
+                    quizState.userAnswers[quizState.currentIndex] = { selected: quizState.selectedOption, isCorrect };
+                    quizState.answerConfirmed = true;
+                    quizState.score = quizState.userAnswers.filter(a => a.isCorrect).length;
+                    renderQuizView();
+                });
+            } else {
+                optsDivs.forEach(opt => opt.style.pointerEvents = 'none');
+                document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+                    if(quizState.currentIndex + 1 < currentQuestions.length) {
+                        quizState.currentIndex++;
+                        quizState.answerConfirmed = false;
+                        quizState.selectedOption = null;
+                        renderQuizView();
+                    } else {
+                        quizState.quizFinished = true;
+                        renderQuizResult();
+                    }
+                });
+            }
+        }
+
+        function renderQuizResult() {
+            const correct = quizState.userAnswers.filter(a => a.isCorrect).length;
+            const total = currentQuestions.length;
+            const percent = Math.round((correct/total)*100);
+            let message = percent>=80 ? '🌟 Excellent!' : percent>=50 ? '👍 Good job, keep reviewing.' : '📚 More practice needed.';
+            dynamicContent.innerHTML = `<div class="result-card glass-card">
+                <i class="fas fa-trophy" style="font-size:4rem;color:gold;"></i><h2>Quiz Finished</h2>
+                <div class="score">${correct}/${total}</div>
+                <div style="font-size:2rem; margin:10px 0;">${percent}%</div>
+                <div style="margin-bottom:30px;">${message}</div>
+                <div class="action-buttons-group">
+                    <button class="primary-btn" id="retakeQuizBtn"><i class="fas fa-rotate-right"></i> Retake</button>
+                    <button class="primary-btn" id="reviewMistakesBtn"><i class="fas fa-list-check"></i> Review Mistakes</button>
+                </div>
+            </div>`;
+            document.getElementById('retakeQuizBtn').addEventListener('click', ()=>{ resetQuizState(); renderQuizView(); });
+            document.getElementById('reviewMistakesBtn').addEventListener('click', ()=>{ renderReviewMistakes(); });
+        }
+
+        function renderReviewMistakes() {
+            const mistakes = currentQuestions.filter((q,i) => quizState.userAnswers[i] && !quizState.userAnswers[i].isCorrect);
+            if(!mistakes.length) { dynamicContent.innerHTML = '<div class="glass-card" style="padding:30px">🎉 No mistakes!</div>'; return; }
+            let html = `<h2>Review Mistakes (${mistakes.length})</h2>`;
+            mistakes.forEach((q) => {
+                const idx = currentQuestions.indexOf(q);
+                const user = quizState.userAnswers[idx].selected;
+                html += `<div class="review-item glass-card"><div class="question-text">${q.text}</div><div class="user-wrong">Your answer: ${q.options[user]}</div><div style="color:#0f0">Correct: ${q.options[q.correct]}</div></div>`;
+            });
+            dynamicContent.innerHTML = html;
+        }
+
+        function renderStudyView() {
+            const sheet = sheets.find(s=>s.id===currentSheetId);
+            let html = `<div style="display:flex; justify-content:space-between; align-items:center;"><h2>${sheet?.name}</h2>`;
+            html += `<button class="copy-all-btn" id="copyAllStudyBtn"><i class="fas fa-copy"></i> Copy All Questions</button></div>`;
+            currentQuestions.forEach((q,i) => {
+                html += `<div class="study-question-item glass-card"><div class="question-text">${i+1}. ${q.text}</div><div class="options-list">`;
+                q.options.forEach((opt, optIdx) => { 
+                    html += `<div class="option-item" style="pointer-events:none;${optIdx===q.correct?'border-color:#0f0;background:#0a4b3c;':''}"><span class="option-prefix">${String.fromCharCode(65+optIdx)}</span> ${opt}</div>`; 
+                });
+                html += `</div><div class="correct-indicator"><i class="fas fa-check-circle"></i> ${String.fromCharCode(65+q.correct)}. ${q.options[q.correct]}</div></div>`;
+            });
+            dynamicContent.innerHTML = html;
+            document.getElementById('copyAllStudyBtn')?.addEventListener('click', copyAllStudyQuestions);
+        }
+
+        modeBtns.forEach(btn => btn.addEventListener('click', e => setMode(btn.dataset.mode)));
+        backBtn.addEventListener('click', backToSheets);
+        renderSheets();
+        setMode('quiz');
+    })();
+</script>
+</body>
+</html>
